@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mito e Trasformazione – Intervista Impossibile a Ovidio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   RESET & ROOT
+══════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:  #162447;
+  --blue:  #1F4068;
+  --cyan:  #0D6EBF;
+  --teal:  #0A7E8C;
+  --gold:  #C9922A;
+  --gold-l:#E8C97A;
+  --white: #FFFFFF;
+  --off:   #F4F7FC;
+  --text:  #354A5E;
+  --muted: #7A90A8;
+  --light: rgba(255,255,255,.07);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--navy);
+  font-family:'Source Serif 4',Georgia,serif;color:var(--white);
+  -webkit-font-smoothing:antialiased}
+
+/* ══════════════════════════════════════
+   BARRA PROGRESSO
+══════════════════════════════════════ */
+#bar{position:fixed;top:0;left:0;height:3px;z-index:400;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  transition:width .55s cubic-bezier(.4,0,.2,1)}
+
+/* ══════════════════════════════════════
+   HUD
+══════════════════════════════════════ */
+#hud{position:fixed;top:1.1rem;left:0;right:0;z-index:300;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0 2rem;pointer-events:none}
+.hud-l{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.28em;
+  color:rgba(200,163,82,.55);text-transform:uppercase}
+.hud-r{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.2em;
+  color:rgba(200,163,82,.55)}
+
+/* ══════════════════════════════════════
+   STAGE
+══════════════════════════════════════ */
+#stage{position:relative;width:100%;height:100vh;overflow:hidden}
+.scene{position:absolute;inset:0;display:flex;align-items:flex-start;
+  justify-content:center;padding:3.2rem 3rem 5rem;
+  overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:thin;scrollbar-color:rgba(200,163,82,.25) transparent;
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .65s ease,transform .65s cubic-bezier(.4,0,.2,1)}
+.scene::-webkit-scrollbar{width:4px}
+.scene::-webkit-scrollbar-track{background:transparent}
+.scene::-webkit-scrollbar-thumb{background:rgba(200,163,82,.25);border-radius:2px}
+.scene.active{opacity:1;transform:translateY(0);pointer-events:all}
+/* centra verticalmente il contenuto solo se ci sta */
+.scene > *{margin-top:auto;margin-bottom:auto}
+
+/* ══════════════════════════════════════
+   NAV
+══════════════════════════════════════ */
+#nav{position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:1rem;z-index:300}
+.nbtn{background:transparent;border:1px solid rgba(200,163,82,.35);
+  color:var(--gold-l);cursor:pointer;
+  font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.2em;
+  text-transform:uppercase;padding:.42rem 1.1rem;
+  transition:border-color .2s,background .2s}
+.nbtn:hover:not(.off){border-color:var(--gold);background:rgba(200,163,82,.08)}
+.nbtn.off{opacity:.2;pointer-events:none}
+.dots{display:flex;gap:.4rem;align-items:center}
+.dot{width:5px;height:5px;border-radius:50%;
+  background:rgba(200,163,82,.25);cursor:pointer;border:none;
+  transition:background .3s,transform .3s}
+.dot.on{background:var(--gold);transform:scale(1.6)}
+
+/* ══════════════════════════════════════
+   SCENE 0 · COPERTINA
+══════════════════════════════════════ */
+.s0{background:radial-gradient(ellipse 80% 80% at 60% 40%,#1F4068 0%,#0D1B35 60%,#0A1020 100%)}
+
+/* Griglia tecnica CSS art */
+.grid-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:.06}
+.grid-bg::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(13,110,191,.8) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(13,110,191,.8) 1px,transparent 1px);
+  background-size:48px 48px}
+/* Cerchi concentrici di trasformazione */
+.rings{position:absolute;right:6%;top:50%;transform:translateY(-50%);
+  width:300px;height:300px;pointer-events:none;opacity:.08}
+.ring{position:absolute;border-radius:50%;border:1px solid var(--cyan);
+  top:50%;left:50%;transform:translate(-50%,-50%)}
+
+.cover{position:relative;max-width:760px;z-index:2;margin-top:auto;margin-bottom:auto}
+.c-tag{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.38em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:1.6rem;
+  animation:up .8s ease .2s both}
+.c-h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5.5vw,4.2rem);
+  font-weight:900;line-height:1.08;margin-bottom:1rem;
+  animation:up .8s ease .4s both}
+.c-h1 em{font-style:italic;color:var(--gold-l)}
+.c-sep{display:block;width:52px;height:2px;background:var(--gold);
+  margin:.9rem 0;animation:up .8s ease .6s both}
+.c-sub{font-size:clamp(1.05rem,2vw,1.3rem);font-style:italic;
+  color:rgba(244,247,252,.8);line-height:1.6;margin-bottom:2rem;
+  animation:up .8s ease .8s both}
+.c-meta{font-family:'Cinzel',serif;font-size:.56rem;letter-spacing:.22em;
+  color:var(--muted);text-transform:uppercase;line-height:2;
+  animation:up .8s ease 1s both}
+
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════════════
+   SCENE INTRO (chi era Ovidio)
+══════════════════════════════════════ */
+.s-intro{background:linear-gradient(135deg,#0f1e38 0%,#162447 100%)}
+
+.two-col{display:grid;grid-template-columns:1fr 2.2fr;gap:2rem;
+  max-width:980px;width:100%;align-items:start}
+
+/* Pannello sinistro */
+.lp-num{font-family:'Playfair Display',serif;font-size:5.5rem;font-weight:900;
+  line-height:1;color:rgba(13,110,191,.15);margin-bottom:-.4rem}
+.lp-phase{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.32em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:.9rem}
+.lp-title{font-family:'Playfair Display',serif;font-size:clamp(1.2rem,2.5vw,1.8rem);
+  font-weight:700;line-height:1.2;margin-bottom:.5rem;color:var(--white)}
+.lp-sub{font-size:.88rem;color:var(--muted);font-style:italic;line-height:1.6}
+.vbar{width:1px;align-self:stretch;margin:0 0 0 auto;
+  background:linear-gradient(to bottom,transparent,rgba(13,110,191,.4),transparent)}
+
+/* Pannello destro */
+.rp{display:flex;flex-direction:column;gap:1.2rem}
+.q-block,.a-block{display:flex;gap:.9rem;align-items:flex-start}
+.qlabel{font-family:'Cinzel',serif;font-size:.5rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold);min-width:5.5rem;
+  padding-top:.18rem;text-align:right;flex-shrink:0}
+.alabel{font-family:'Cinzel',serif;font-size:.5rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--muted);min-width:5.5rem;
+  padding-top:.18rem;text-align:right;flex-shrink:0}
+.qtext{font-size:clamp(.95rem,1.7vw,1.08rem);font-style:italic;
+  color:rgba(232,201,122,.9);line-height:1.7;
+  border-left:2px solid rgba(13,110,191,.4);padding-left:.9rem}
+.atext{font-size:clamp(.88rem,1.6vw,1rem);color:rgba(244,247,252,.88);
+  line-height:1.85;border-left:1px solid rgba(255,255,255,.08);padding-left:.9rem}
+.cite{margin-left:6.4rem;padding:.6rem .9rem;
+  border-left:3px solid var(--cyan);
+  background:rgba(13,110,191,.12);
+  font-size:.9rem;font-style:italic;color:rgba(200,220,244,.85);line-height:1.6}
+.cite small{font-size:.75em;opacity:.6;display:block;margin-top:.2rem}
+.note{margin-left:6.4rem;font-size:.85rem;color:var(--muted);
+  line-height:1.6;font-style:italic}
+
+/* ══════════════════════════════════════
+   SCENE EPISODI (3-5)
+══════════════════════════════════════ */
+.s-ep{background:var(--navy)}
+.s-ep.alt{background:linear-gradient(135deg,#101e3a 0%,#162447 100%)}
+
+/* Decorazioni episodio */
+.deco{position:absolute;pointer-events:none;opacity:.06}
+.deco-right{right:1.8rem;top:50%;transform:translateY(-50%)}
+.deco-left{left:1.8rem;top:50%;transform:translateY(-50%)}
+
+/* Tag episodio in evidenza */
+.ep-tag{display:inline-block;padding:.28rem .8rem;
+  background:rgba(13,110,191,.2);border:1px solid rgba(13,110,191,.4);
+  font-family:'Cinzel',serif;font-size:.5rem;letter-spacing:.2em;
+  color:var(--cyan);text-transform:uppercase;margin-bottom:.7rem}
+
+/* Tema attuale */
+.attuale{margin-left:6.4rem;padding:.55rem .9rem;
+  border-left:3px solid var(--teal);
+  background:rgba(10,126,140,.1);
+  font-size:.88rem;color:rgba(180,220,224,.9);line-height:1.6}
+.attuale strong{color:var(--teal);font-style:normal}
+
+/* ══════════════════════════════════════
+   SCENE CLAIM FINALE
+══════════════════════════════════════ */
+.s-claim{background:radial-gradient(ellipse 90% 90% at 50% 50%,#1F4068 0%,#0D1B35 70%,#060A14 100%)}
+
+/* Particelle */
+.ptcl{position:absolute;border-radius:50%;pointer-events:none;
+  animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0) scale(1);opacity:.35}
+               100%{transform:translateY(-85vh) scale(.2);opacity:0}}
+
+.claim-wrap{max-width:720px;text-align:center;position:relative;z-index:2;margin-top:auto;margin-bottom:auto}
+.cl-kicker{font-family:'Cinzel',serif;font-size:.56rem;letter-spacing:.35em;
+  color:var(--muted);text-transform:uppercase;margin-bottom:1.4rem}
+.cl-sep{display:block;width:48px;height:2px;background:var(--gold);
+  margin:.8rem auto;opacity:.6}
+.cl-h{font-family:'Playfair Display',serif;
+  font-size:clamp(1.4rem,3vw,2.3rem);font-weight:900;
+  line-height:1.22;color:var(--white);margin-bottom:1.2rem}
+.cl-h em{color:var(--gold-l);font-style:italic}
+.cl-body{font-size:clamp(.95rem,1.65vw,1.08rem);font-style:italic;
+  color:rgba(244,247,252,.82);line-height:1.9;margin-bottom:2rem}
+
+/* Tag pillole finali */
+.tags{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-bottom:1.8rem}
+.tag{border:1px solid rgba(13,110,191,.5);
+  font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.18em;
+  color:var(--cyan);text-transform:uppercase;padding:.35rem .9rem}
+.cl-foot{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.22em;
+  color:rgba(200,163,82,.45);text-transform:uppercase}
+
+/* ══════════════════════════════════════
+   MOBILE
+══════════════════════════════════════ */
+@media(max-width:700px){
+  .two-col{grid-template-columns:1fr;gap:1.2rem}
+  .vbar,.lp-num{display:none}
+  .qlabel,.alabel{min-width:3.2rem}
+  .cite,.note,.attuale{margin-left:0}
+  .scene{padding:3rem 1.4rem 5.5rem}
+}
+/* Schermi medi: riduci font e padding per evitare overflow */
+@media(max-height:750px){
+  .scene{padding:2.5rem 2.5rem 4.5rem;align-items:flex-start}
+  .lp-num{font-size:3.5rem}
+  .rp{gap:.8rem}
+  .q-block,.a-block{gap:.6rem}
+  .cite,.attuale,.note{margin-left:4rem}
+  .atext,.qtext{font-size:.92rem}
+}
+@media(max-height:620px){
+  .scene{padding:2rem 2rem 4rem}
+  .lp-num{display:none}
+  .cite,.attuale,.note{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<div id="bar"></div>
+<div id="hud">
+  <div class="hud-l">Mito e Trasformazione · <span style="color:var(--gold-l)">Metamorfosi · Ovidio</span></div>
+  <div class="hud-r" id="ctr">01 / 08</div>
+</div>
+
+<div id="stage">
+
+<!-- ══ 0 · COPERTINA ══════════════════════════════════════════════════════ -->
+<section class="scene s0 active" data-i="0">
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <!-- Cerchi -->
+  <div class="rings" aria-hidden="true">
+    <div class="ring" style="width:60px;height:60px"></div>
+    <div class="ring" style="width:130px;height:130px"></div>
+    <div class="ring" style="width:210px;height:210px"></div>
+    <div class="ring" style="width:290px;height:290px"></div>
+  </div>
+
+  <div class="cover">
+    <div class="c-tag">Digital Storytelling con Claim · Classe III Liceo Scientifico</div>
+    <h1 class="c-h1">Mito e Trasformazione<br>nelle <em>Metamorfosi</em></h1>
+    <span class="c-sep"></span>
+    <p class="c-sub">
+      «Trasformarsi per sopravvivere.<br>Ovidio parla ancora.»
+    </p>
+    <div class="c-meta">
+      Intervista Impossibile a Ovidio · Digital Storytelling · Publio Ovidio Nasone<br>
+      43 a.C. – 17/18 d.C. · <em>Metamorfosi</em>, 15 libri · ~250 miti
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 1 · CHI ERA OVIDIO? ════════════════════════════════════════════════ -->
+<section class="scene s-intro" data-i="1">
+  <div class="two-col">
+    <div>
+      <div class="lp-num">I</div>
+      <div class="lp-phase">Il Poeta</div>
+      <h2 class="lp-title">Chi era<br>Ovidio?</h2>
+      <div class="lp-sub">Sulmona, 43 a.C.<br>Tomi (Ponto), 17/18 d.C.<br><br>Tre mogli. L'esilio di Augusto.<br>La poesia come unica patria.</div>
+    </div>
+    <div class="vbar" aria-hidden="true"></div>
+    <div class="rp">
+      <div class="q-block">
+        <span class="qlabel">Giornalista</span>
+        <p class="qtext">«Maestro, vi si conosce come il poeta delle trasformazioni. Ma chi eravate davvero, prima di diventare leggenda?»</p>
+      </div>
+      <div class="a-block">
+        <span class="alabel">Ovidio</span>
+        <p class="atext">Ero un giovane di Sulmona destinato al foro, ai tribunali, alla carriera onorevole che mio padre sognava. Ma le parole si piegavano sempre in versi, anche quando non volevo. La poesia non è una scelta: è essa stessa una metamorfosi.</p>
+      </div>
+      <blockquote class="cite">
+        «Sponte sua carmen numeros veniebat ad aptos» — Il canto veniva da sé, in versi misurati.
+        <small>(Tristia IV, 10, 26)</small>
+      </blockquote>
+      <div class="a-block">
+        <span class="alabel" aria-hidden="true">&nbsp;</span>
+        <p class="atext" style="color:var(--muted);font-size:.9rem">Nell'età augustea scrisse le <em>Metamorfosi</em> (8 d.C.) — 15 libri, circa 250 miti, un filo unico: tutto muta, nulla si perde. Poi l'esilio a Tomi, sul Mar Nero. Nessuno sa perché con esattezza. Augusto non spiegò.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 2 · L'OPERA: IL PROEMIO ═══════════════════════════════════════════ -->
+<section class="scene s-ep" data-i="2">
+  <!-- Linee oblique CSS art -->
+  <svg class="deco deco-right" width="140" height="220" viewBox="0 0 140 220" fill="none" aria-hidden="true">
+    <line x1="0" y1="0" x2="140" y2="220" stroke="#0D6EBF" stroke-width="1"/>
+    <line x1="30" y1="0" x2="140" y2="170" stroke="#0D6EBF" stroke-width=".6"/>
+    <line x1="60" y1="0" x2="140" y2="120" stroke="#0D6EBF" stroke-width=".4"/>
+    <line x1="0" y1="50" x2="80" y2="220" stroke="#0D6EBF" stroke-width=".6"/>
+  </svg>
+
+  <div class="two-col">
+    <div>
+      <div class="lp-num">II</div>
+      <div class="lp-phase">L'Opera</div>
+      <div class="ep-tag">Met. I, 1–4</div>
+      <h2 class="lp-title">«In nova fert<br>animus...»</h2>
+      <div class="lp-sub">Il proemio cosmologico.<br>Dal caos al cosmo.<br>Dalla materia informe<br>alla forma: la prima<br>metamorfosi.</div>
+    </div>
+    <div class="vbar" aria-hidden="true"></div>
+    <div class="rp">
+      <div class="q-block">
+        <span class="qlabel">Giornalista</span>
+        <p class="qtext">«Nel proemio promettete di cantare <em>corpora mutata in novas formas</em>. Perché la trasformazione? Che cosa vi affascina del mutamento?»</p>
+      </div>
+      <div class="a-block">
+        <span class="alabel">Ovidio</span>
+        <p class="atext">Perché il mutamento è la sola costante del cosmo. Dal caos all'ordine, dall'ordine alla distruzione, e di nuovo al rinnovamento. Gli dèi trasformano per punire, per salvare, per dimenticare. Gli uomini si trasformano per sopravvivere. Ogni vita è un'opera incompiuta che il destino riscrive.</p>
+      </div>
+      <blockquote class="cite">
+        «In nova fert animus mutatas dicere formas / corpora» — L'animo mi spinge a narrare di corpi mutati in nuove forme.
+        <small>(Met. I, 1–2)</small>
+      </blockquote>
+      <div class="note">Bloom · <em>Analizzare:</em> il proemio non è decorazione — è il manifesto poetico e filosofico di tutta l'opera. La forma è sempre provvisoria, l'identità sempre negoziata.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 3 · APOLLO E DAFNE ═════════════════════════════════════════════════ -->
+<section class="scene s-ep alt" data-i="3">
+  <!-- CSS art: alloro stilizzato -->
+  <svg class="deco deco-right" width="90" height="240" viewBox="0 0 90 240" fill="none" aria-hidden="true">
+    <line x1="45" y1="240" x2="45" y2="10" stroke="#0D6EBF" stroke-width=".8"/>
+    <ellipse cx="45" cy="110" rx="30" ry="22" transform="rotate(-35 45 110)" stroke="#0D6EBF" stroke-width=".7" fill="none"/>
+    <ellipse cx="45" cy="85"  rx="25" ry="17" transform="rotate(28 45 85)"  stroke="#0D6EBF" stroke-width=".6" fill="none"/>
+    <ellipse cx="45" cy="63"  rx="20" ry="13" transform="rotate(-22 45 63)" stroke="#0D6EBF" stroke-width=".5" fill="none"/>
+    <ellipse cx="45" cy="44"  rx="14" ry="9"  transform="rotate(15 45 44)"  stroke="#0D6EBF" stroke-width=".4" fill="none"/>
+  </svg>
+
+  <div class="two-col">
+    <div>
+      <div class="lp-num">III</div>
+      <div class="lp-phase">Libro I · vv. 452–567</div>
+      <div class="ep-tag">Metamorfosi I</div>
+      <h2 class="lp-title">Apollo<br>e Dafne</h2>
+      <div class="lp-sub">La ninfa che sceglie<br>di diventare alloro<br>pur di non essere<br>posseduta.<br><br>Trasformazione<br>come libertà.</div>
+    </div>
+    <div class="vbar" aria-hidden="true"></div>
+    <div class="rp">
+      <div class="q-block">
+        <span class="qlabel">Giornalista</span>
+        <p class="qtext">«Dafne si trasforma in alloro per sfuggire ad Apollo. È una storia d'amore o di violenza? E Dafne — ha vinto o ha perso?»</p>
+      </div>
+      <div class="a-block">
+        <span class="alabel">Ovidio</span>
+        <p class="atext">Dafne non vuole essere amata a forza: vuole restare se stessa. La metamorfosi in alloro non è una punizione — è l'unica libertà che i destini le concedono. Il suo corpo muta, ma la sua volontà no. Apollo ottiene una corona. Non una persona.</p>
+      </div>
+      <blockquote class="cite">
+        «Hac quoque me spoliate» — Anche questo toglietemi (la mia forma umana).
+        <small>(Met. I, 547) — Dafne implora il padre Peneo</small>
+      </blockquote>
+      <div class="attuale">
+        <strong>Tema attuale:</strong> Dafne parla del confine tra desiderio e consenso, tra amore e possesso. Una questione di ieri e di oggi — il corpo come territorio di libertà.
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 4 · NARCISO ═══════════════════════════════════════════════════════ -->
+<section class="scene s-ep" data-i="4">
+  <!-- CSS art: cerchi ripple -->
+  <div class="deco deco-right" style="width:180px;height:180px" aria-hidden="true">
+    <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
+      <circle cx="90" cy="90" r="25"  stroke="#0D6EBF" stroke-width=".8"/>
+      <circle cx="90" cy="90" r="55"  stroke="#0D6EBF" stroke-width=".6"/>
+      <circle cx="90" cy="90" r="85"  stroke="#0D6EBF" stroke-width=".4"/>
+      <line x1="90" y1="0" x2="90" y2="180" stroke="#0D6EBF" stroke-width=".3" stroke-dasharray="3 4"/>
+    </svg>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="lp-num">IV</div>
+      <div class="lp-phase">Libro III · vv. 407–510</div>
+      <div class="ep-tag">Metamorfosi III</div>
+      <h2 class="lp-title">Narciso</h2>
+      <div class="lp-sub">Lo specchio che inganna.<br>L'identità come trappola.<br><br>Si cerca, non<br>si ama — e muore<br>nell'equivoco.</div>
+    </div>
+    <div class="vbar" aria-hidden="true"></div>
+    <div class="rp">
+      <div class="q-block">
+        <span class="qlabel">Giornalista</span>
+        <p class="qtext">«Narciso muore contemplando la propria immagine nell'acqua. Sembra banale — eppure duemila anni dopo continuiamo a raccontarlo. Perché?»</p>
+      </div>
+      <div class="a-block">
+        <span class="alabel">Ovidio</span>
+        <p class="atext">Perché Narciso non si ama: si cerca. Vede un'immagine che lo incatena, ma non sa che è la sua. È la tragedia di chi non riesce a uscire da sé stesso per incontrare davvero l'altro. La sua metamorfosi in fiore è la forma più pura del rimpianto: bella, breve, volta verso il basso.</p>
+      </div>
+      <blockquote class="cite">
+        «Iste ego sum! Sensi: nec me mea fallit imago» — Quello sono io! Lo capii: la mia immagine non mi inganna più.
+        <small>(Met. III, 463)</small>
+      </blockquote>
+      <div class="attuale">
+        <strong>Specchio e social media:</strong> Narciso abita ogni schermo su cui cerchiamo conferma di noi stessi senza ascoltare chi ci sta accanto. L'eco è digitale, il vuoto identico.
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 5 · ORFEO ED EURIDICE ══════════════════════════════════════════════ -->
+<section class="scene s-ep alt" data-i="5">
+  <!-- CSS art: lira -->
+  <svg class="deco deco-left" width="80" height="140" viewBox="0 0 80 140" fill="none" aria-hidden="true">
+    <ellipse cx="40" cy="95" rx="32" ry="38" stroke="#0D6EBF" stroke-width=".8"/>
+    <line x1="40" y1="57" x2="40"  y2="10"  stroke="#0D6EBF" stroke-width=".8"/>
+    <line x1="15" y1="76" x2="8"   y2="28"  stroke="#0D6EBF" stroke-width=".7"/>
+    <line x1="65" y1="76" x2="72"  y2="28"  stroke="#0D6EBF" stroke-width=".7"/>
+    <line x1="8"  y1="28" x2="72"  y2="28"  stroke="#0D6EBF" stroke-width=".8"/>
+    <line x1="23" y1="82" x2="23"  y2="28"  stroke="#0D6EBF" stroke-width=".5"/>
+    <line x1="32" y1="66" x2="32"  y2="28"  stroke="#0D6EBF" stroke-width=".5"/>
+    <line x1="40" y1="62" x2="40"  y2="28"  stroke="#0D6EBF" stroke-width=".5"/>
+    <line x1="48" y1="66" x2="48"  y2="28"  stroke="#0D6EBF" stroke-width=".5"/>
+    <line x1="57" y1="82" x2="57"  y2="28"  stroke="#0D6EBF" stroke-width=".5"/>
+  </svg>
+
+  <div class="two-col">
+    <div>
+      <div class="lp-num">V</div>
+      <div class="lp-phase">Libro X · vv. 1–85</div>
+      <div class="ep-tag">Metamorfosi X</div>
+      <h2 class="lp-title">Orfeo<br>ed Euridice</h2>
+      <div class="lp-sub">La voce che ferma<br>i dannati.<br><br>Il dubbio che<br>distrugge il miracolo.<br><br>Arte e limite umano.</div>
+    </div>
+    <div class="vbar" aria-hidden="true"></div>
+    <div class="rp">
+      <div class="q-block">
+        <span class="qlabel">Giornalista</span>
+        <p class="qtext">«Orfeo scende agli Inferi per amore. Commuove Ade stesso. Poi si volta — e perde tutto. Era un eroe o un uomo che non reggeva il peso di ciò che aveva ottenuto?»</p>
+      </div>
+      <div class="a-block">
+        <span class="alabel">Ovidio</span>
+        <p class="atext">È umano, ed è questo il suo dramma. Il canto di Orfeo commuove Persefone e ferma i supplizi dei dannati. Ma nessuna voce, per quanto divina, vince il dubbio. Si volge perché ama troppo — o troppo poco? Forse perché non riesce a credere nel miracolo che lui stesso ha ottenuto.</p>
+      </div>
+      <blockquote class="cite">
+        «Heu! Nimium credulus illi» — Ahimè, troppo credette in lei (nella promessa degli dèi).
+        <small>(Met. X, 62)</small>
+      </blockquote>
+      <div class="attuale">
+        <strong>Arte e perdita:</strong> Orfeo ci insegna che creare non basta a salvarci — ma ci rende immortali anche nel fallimento. La vera metamorfosi è sopravvivere al lutto attraverso la forma.
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 6 · OVIDIO E L'ESILIO ══════════════════════════════════════════════ -->
+<section class="scene s-ep" data-i="6">
+  <!-- CSS art: onde / esilio -->
+  <svg class="deco deco-right" width="160" height="120" viewBox="0 0 160 120" fill="none" aria-hidden="true">
+    <path d="M0 40 Q20 20 40 40 Q60 60 80 40 Q100 20 120 40 Q140 60 160 40" stroke="#0D6EBF" stroke-width=".8" fill="none"/>
+    <path d="M0 65 Q20 45 40 65 Q60 85 80 65 Q100 45 120 65 Q140 85 160 65" stroke="#0D6EBF" stroke-width=".6" fill="none"/>
+    <path d="M0 90 Q20 70 40 90 Q60 110 80 90 Q100 70 120 90 Q140 110 160 90" stroke="#0D6EBF" stroke-width=".4" fill="none"/>
+  </svg>
+
+  <div class="two-col">
+    <div>
+      <div class="lp-num">VI</div>
+      <div class="lp-phase">L'esilio · 8 d.C.</div>
+      <div class="ep-tag">Tristia · Epistulae</div>
+      <h2 class="lp-title">Ovidio<br>e Augusto</h2>
+      <div class="lp-sub">Relegato a Tomi<br>sul Mar Nero.<br>Motivi: <em>carmen et error</em>.<br><br>Il poeta che diventa<br>lui stesso un esiliato —<br>una metamorfosi.</div>
+    </div>
+    <div class="vbar" aria-hidden="true"></div>
+    <div class="rp">
+      <div class="q-block">
+        <span class="qlabel">Giornalista</span>
+        <p class="qtext">«Augusto vi mandò in esilio a Tomi. Voi, il poeta delle trasformazioni, vi siete trasformato anche nell'esilio — o vi siete spezzato?»</p>
+      </div>
+      <div class="a-block">
+        <span class="alabel">Ovidio</span>
+        <p class="atext">Ho continuato a scrivere. È l'unica metamorfosi che nessun editto imperiale può vietare. Il corpo a Tomi, la mente ovunque il latino fosse letto. Forse Augusto non capì: esiliando il poeta, ha reso immortale il suo testo. Il potere dimentica; i versi restano.</p>
+      </div>
+      <blockquote class="cite">
+        «Ergo summotum patria pater urbe bonisque / ius mihi natalis dissimulare negat» — Bandito dalla patria, non mi è permesso nascondere il mio dolore.
+        <small>(Tristia IV, 10, 99–100)</small>
+      </blockquote>
+      <div class="attuale">
+        <strong>Potere e cultura:</strong> Ogni epoca ha i suoi Ovidio — artisti silenziati, libri bruciati, voci bandite. La trasformazione più potente è sopravvivere alla censura attraverso la scrittura.
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 7 · CLAIM FINALE ═══════════════════════════════════════════════════ -->
+<section class="scene s-claim" data-i="7">
+  <div id="ptcls" aria-hidden="true"></div>
+
+  <div class="claim-wrap">
+    <div class="cl-kicker">Il Messaggio · La Sintesi · Il Claim</div>
+    <span class="cl-sep"></span>
+    <h2 class="cl-h">
+      «Trasformarsi per sopravvivere:<br>
+      <em>Ovidio parla ancora»</em>
+    </h2>
+    <span class="cl-sep"></span>
+    <p class="cl-body">
+      Dafne muta per non essere posseduta.<br>
+      Narciso perisce cercando se stesso nello specchio.<br>
+      Orfeo fallisce per eccesso d'amore — o di dubbio.<br>
+      E Ovidio, esiliato da Augusto, si trasforma in parola, in testo, in eternità.<br><br>
+      Ogni metamorfosi è una risposta al dolore del vivere.<br>
+      Duemila anni dopo, quelle risposte sono ancora le nostre.
+    </p>
+    <div class="tags">
+      <span class="tag">Identità</span>
+      <span class="tag">Amore</span>
+      <span class="tag">Libertà</span>
+      <span class="tag">Perdita</span>
+      <span class="tag">Arte</span>
+      <span class="tag">Potere</span>
+      <span class="tag">Memoria</span>
+    </div>
+    <div class="cl-foot">
+      Classe III · Liceo Scientifico · Latino · <em>Metamorfosi</em> · 8 d.C.<br>
+      Digital Storytelling · UDA · Bloom: Creare
+    </div>
+  </div>
+</section>
+
+</div><!-- /stage -->
+
+<!-- NAV -->
+<nav id="nav" aria-label="Navigazione scene">
+  <button class="nbtn" id="bp" onclick="go(-1)">← Prec.</button>
+  <div class="dots" id="dots" role="tablist"></div>
+  <button class="nbtn" id="bn" onclick="go(1)">Succ. →</button>
+</nav>
+
+<script>
+/* ── Particelle claim ── */
+const ptcls = document.getElementById('ptcls');
+for(let i=0;i<22;i++){
+  const p=document.createElement('div');
+  p.className='ptcl';
+  const sz=Math.random()*3+1;
+  p.style.cssText=`width:${sz}px;height:${sz}px;background:${Math.random()>.6?'#C9922A':'#0D6EBF'};
+    left:${Math.random()*100}%;bottom:${Math.random()*15}%;
+    animation-duration:${7+Math.random()*9}s;animation-delay:${Math.random()*7}s`;
+  ptcls.appendChild(p);
+}
+
+/* ── Navigation ── */
+const scenes = document.querySelectorAll('.scene');
+const dotsEl = document.getElementById('dots');
+const bp = document.getElementById('bp');
+const bn = document.getElementById('bn');
+const ctr = document.getElementById('ctr');
+const bar = document.getElementById('bar');
+let cur=0;
+const N=scenes.length;
+
+const labels=['Copertina','Chi era Ovidio','Il Proemio',
+  'Apollo e Dafne','Narciso','Orfeo ed Euridice','Ovidio e l\'esilio','Il Claim Finale'];
+
+labels.forEach((lbl,i)=>{
+  const d=document.createElement('button');
+  d.className='dot'+(i===0?' on':'');
+  d.setAttribute('role','tab');
+  d.setAttribute('aria-label',lbl);
+  d.setAttribute('aria-selected',i===0?'true':'false');
+  d.onclick=()=>goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function pad(n){return String(n+1).padStart(2,'0')}
+
+function goTo(n){
+  scenes[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('on');
+  dotsEl.children[cur].setAttribute('aria-selected','false');
+  cur=Math.max(0,Math.min(n,N-1));
+  scenes[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('on');
+  dotsEl.children[cur].setAttribute('aria-selected','true');
+  ctr.textContent=pad(cur)+' / '+pad(N-1);
+  bar.style.width=(cur/(N-1)*100)+'%';
+  bp.classList.toggle('off',cur===0);
+  bn.classList.toggle('off',cur===N-1);
+}
+function go(d){goTo(cur+d)}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp')go(-1);
+});
+
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.changedTouches[0].screenX},{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=tx-e.changedTouches[0].screenX;
+  if(Math.abs(dx)>45)go(dx>0?1:-1);
+},{passive:true});
+
+goTo(0);
+</script>
+</body>
+</html>
